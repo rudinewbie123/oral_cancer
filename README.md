@@ -12,8 +12,11 @@ This Python project replaces the original Colab notebook (`orcal_cancer_resnet50
 ```bash
 pip install -r requirements.txt
 
+# 0. Download dataset directly from Kaggle (https://www.kaggle.com/datasets/zaidpy/oral-cancer-dataset/data)
+python -m src.download_dataset --dest data/oral_cancer
+
 # 1. Audit dataset for corrupt files, exact duplicates (MD5), near-duplicates (pHash), and build stratified 70/15/15 split
-python -m src.dataset_audit --data_dir /path/to/oral_cancer --output_dir outputs/audit --make_split --seed 42
+python -m src.dataset_audit --data_dir data/oral_cancer --output_dir outputs/audit --make_split --seed 42
 
 # 2. Run controlled 2x2 comparison (ResNet-50, ResNet-50+SA, DenseNet-121, DenseNet-121+SA) across 3 seeds
 python -m src.ablation --data_dir /path/to/oral_cancer --manifest_csv outputs/audit/split_manifest.csv --output_dir outputs --suite 2x2 --seeds 42 123 2024

@@ -6,7 +6,8 @@ from typing import List, Tuple
 
 @dataclass
 class ExperimentConfig:
-    # Paths
+    # Paths / Dataset Source
+    kaggle_dataset_slug: str = "zaidpy/oral-cancer-dataset"
     data_dir: Path = Path("data/oral_cancer")
     output_dir: Path = Path("outputs")
     figures_dir: Path = Path("outputs/figures")

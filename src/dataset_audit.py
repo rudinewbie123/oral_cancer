@@ -43,19 +43,31 @@ def scan_images(data_dir: Path) -> pd.DataFrame:
         parts = rel.parts
         if any(part.startswith(".") for part in parts):
             continue
-        # Detect whether layout is split/class/file or class/file
-        if len(parts) >= 3 and parts[0].lower() in {"train", "val", "test"}:
-            split, cls_name = parts[0].lower(), parts[1]
+        # Detect class folder robustly even if Kaggle extracts an extra wrapper folder
+        if len(parts) >= 3 and parts[-3].lower() in {"train", "val", "test"}:
+            split, cls_name = parts[-3].lower(), parts[-2]
         elif len(parts) >= 2:
-            split, cls_name = "unsplit", parts[0]
+            split, cls_name = "unsplit", parts[-2]
         else:
             continue
+
+        # Normalize class names (e.g., "CANCER"/"NON CANCER" -> "cancer"/"non_cancer")
+        norm = cls_name.strip().lower().replace("-", " ").replace("_", " ")
+        if "non" in norm and "cancer" in norm:
+            cls_norm = "non_cancer"
+        elif "normal" in norm or "healthy" in norm:
+            cls_norm = "non_cancer"
+        elif "cancer" in norm:
+            cls_norm = "cancer"
+        else:
+            cls_norm = cls_name.strip().lower().replace(" ", "_")
 
         row = {
             "path": str(p),
             "rel_path": str(rel),
             "split": split,
-            "class": cls_name,
+            "class": cls_norm,
+            "orig_folder": cls_name,
             "ext": p.suffix.lower(),
             "size_kb": round(p.stat().st_size / 1024.0, 2),
             "md5": md5_file(p),

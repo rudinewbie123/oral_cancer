@@ -232,7 +232,11 @@ def train_single_run(
         test_ds = FolderWithPaths(str(cfg.data_dir / "test"), transform=eval_tfms)
         classes = train_ds.classes
 
-    pos_idx = classes.index(cfg.positive_class_name) if cfg.positive_class_name in classes else 1
+    pos_idx = next(
+        (i for i, c in enumerate(classes) if "cancer" in c.lower() and "non" not in c.lower()),
+        0,
+    )
+    print(f"[INFO] Classes: {classes} | Positive class: '{classes[pos_idx]}' (index={pos_idx})")
     train_loader = DataLoader(train_ds, batch_size=cfg.batch_size, shuffle=True, num_workers=cfg.num_workers, pin_memory=(device.type == "cuda"))
     val_loader = DataLoader(val_ds, batch_size=cfg.batch_size, shuffle=False, num_workers=cfg.num_workers, pin_memory=(device.type == "cuda"))
     test_loader = DataLoader(test_ds, batch_size=cfg.batch_size, shuffle=False, num_workers=cfg.num_workers, pin_memory=(device.type == "cuda"))
